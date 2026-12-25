@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class SwingMixin {
     @Inject(method = "getCurrentSwingDuration", at = @At("RETURN"), cancellable = true)
     private void mang0$swing(CallbackInfoReturnable<Integer> cir) {
-        if ((Object) this == Minecraft.getInstance().player && Mang0Client.swing > 0) {
-            cir.setReturnValue(Mang0Client.SWING[Mang0Client.swing]);
+        if ((Object) this == Minecraft.getInstance().player && Mang0Client.cfg.swing > 0) {
+            cir.setReturnValue(Mang0Client.SWING[Mang0Client.cfg.swing]);
         }
     }
 }
