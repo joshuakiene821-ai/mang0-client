@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "mang0client",
+  "version": "${version}",
+  "name": "Mang0 Client",
+  "description": "HUD, keystrokes, CPS, fonte propria e menu no Right Shift.",
+  "authors": ["Mang0"],
+  "icon": "assets/mang0client/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.mang0.Mang0Client"] },
+  "mixins": ["mang0client.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" },
+  "suggests": { "sodium": "*", "lithium": "*" }
+}

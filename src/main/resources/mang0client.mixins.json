@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.mang0.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["SwingMixin", "CameraMixin", "TurnMixin", "InputMixin", "FovMixin", "HandMixin", "FireMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

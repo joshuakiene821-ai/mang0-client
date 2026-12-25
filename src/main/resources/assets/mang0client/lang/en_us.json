@@ -1,0 +1,9 @@
+{
+  "key.mang0client.menu": "Mang0: open menu",
+  "key.mang0client.freecam": "Mang0: freecam (creative/spectator)",
+  "key.mang0client.freelook": "Mang0: freelook (hold)",
+  "key.mang0client.zoom": "Mang0: zoom (hold)",
+  "key.mang0client.hud": "Mang0: toggle HUD",
+  "key.mang0client.sprint": "Mang0: toggle auto sprint",
+  "key.mang0client.smallhands": "Mang0: toggle small hands"
+}
