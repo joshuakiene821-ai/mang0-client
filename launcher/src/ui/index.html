@@ -8,59 +8,91 @@
 </head>
 <body>
 <div class="app">
-  <aside class="lado">
-    <div class="marca"><img src="logo.png" alt=""><div><b>Mang0</b><span>Client</span></div></div>
-    <nav>
-      <button class="aba ativa" data-tela="inicio">Início</button>
-      <button class="aba" data-tela="opcoes">Opções</button>
-      <button class="aba" data-tela="registro">Registro</button>
-    </nav>
-    <div class="conta" id="conta">
-      <div id="semConta">
-        <p>Entre com a sua conta Microsoft para jogar.</p>
-        <button id="btnLogin" class="sec">Entrar com Microsoft</button>
-      </div>
-      <div id="comConta" hidden>
-        <img id="avatar" alt="">
-        <div><b id="nome"></b><button id="btnSair" class="link">Sair da conta</button></div>
-      </div>
-    </div>
-  </aside>
 
+  <!-- barra de icones -->
+  <nav class="menu">
+    <img class="logo" src="logo.png" alt="Mang0">
+    <button class="item ativo" data-tela="jogar"><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 0 10l-2-2H9l-2 2A5 5 0 0 1 7 7Zm1 3v2H6v2h2v2h2v-2h2v-2h-2v-2H8Zm8 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><span>JOGAR</span></button>
+    <button class="item" data-tela="versoes"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>VERSÕES</span></button>
+    <button class="item" data-tela="servidores"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4zm0 10h16v6H4zm3-7h2v0M6 6h2v2H6zm0 10h2v2H6z"/></svg><span>SERVIDORES</span></button>
+    <button class="item" data-tela="registro"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zm9 1v4h4M8 12h8v2H8zm0 4h8v2H8z"/></svg><span>REGISTRO</span></button>
+    <div class="espaco"></div>
+    <button class="item" data-tela="config"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 4.9-1.9-.4a7 7 0 0 1-.6 1.5l1.1 1.6-1.7 1.7-1.6-1.1a7 7 0 0 1-1.5.6l-.4 1.9h-2.4l-.4-1.9a7 7 0 0 1-1.5-.6L6.1 18l-1.7-1.7 1.1-1.6a7 7 0 0 1-.6-1.5l-1.9-.4v-2.4l1.9-.4a7 7 0 0 1 .6-1.5L4.4 6.9 6.1 5.2l1.6 1.1a7 7 0 0 1 1.5-.6l.4-1.9h2.4l.4 1.9a7 7 0 0 1 1.5.6l1.6-1.1 1.7 1.7-1.1 1.6a7 7 0 0 1 .6 1.5l1.9.4Z"/></svg><span>CONFIGURAÇÕES</span></button>
+    <small class="ver" id="versaoApp"></small>
+  </nav>
+
+  <!-- area do meio -->
   <main>
-    <section id="inicio" class="tela">
-      <h1>Minecraft <span>1.21.11</span></h1>
-      <p class="sub">Fabric + Mang0 Client, atualizado sozinho.</p>
-
-      <div class="servidores">
-        <label class="srv"><input type="radio" name="srv" value="ultimo" checked>
-          <div><b>Último servidor</b><small id="ultimoTxt">nenhum ainda</small></div></label>
-        <label class="srv parceiro"><input type="radio" name="srv" value="parceiro">
-          <div><b>★ RoyalCraft</b><small id="parceiroTxt">royalcraft.fun · parceiro</small></div></label>
-        <label class="srv"><input type="radio" name="srv" value="nenhum">
-          <div><b>Só abrir o jogo</b><small>menu principal</small></div></label>
+    <!-- JOGAR -->
+    <section class="tela palco" id="jogar">
+      <div class="contas" id="contas"></div>
+      <div class="rodape-palco">
+        <button class="titulo-versao" id="btnVersao"><span id="nomeVersao">1.21.11-Fabric</span> <i>⌄</i></button>
+        <p class="sub" id="subVersao">Mang0 Client · 1.21.11</p>
+        <div class="linha-jogar">
+          <button id="btnJogar" class="jogar"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Jogar</button>
+          <button id="btnOpcoesRapidas" class="quadrado" title="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        </div>
+        <div class="barra" id="barra" hidden><div id="barraCheia"></div></div>
+        <p id="status" class="status"></p>
       </div>
-
-      <button id="btnJogar" class="jogar">JOGAR</button>
-      <div class="barra" id="barra" hidden><div id="barraCheia"></div></div>
-      <p id="status" class="status"></p>
     </section>
 
-    <section id="opcoes" class="tela" hidden>
-      <h1>Opções</h1>
-      <label class="op">Memória (RAM): <b id="ramTxt"></b>
-        <input type="range" id="ram" min="2" max="16" step="1"></label>
-      <label class="op chk"><input type="checkbox" id="sodium"> Instalar o Sodium (mais FPS)</label>
-      <label class="op chk"><input type="checkbox" id="entrarUltimo"> Entrar direto no último servidor ao jogar</label>
-      <button id="btnPasta" class="sec">Abrir a pasta do jogo</button>
-      <p class="sub" id="versao"></p>
+    <!-- VERSOES -->
+    <section class="tela painel" id="versoes" hidden>
+      <h1>Versões</h1>
+      <div class="tipos">
+        <button class="tipo" data-tipo="fabric">Fabric</button>
+        <button class="tipo" data-tipo="vanilla">Vanilla</button>
+        <input id="busca" placeholder="Procurar versão (ex: 1.20.1)">
+      </div>
+      <p class="sub">O Mang0 Client (HUD, keystrokes, zoom...) funciona na <b>1.21.11 Fabric</b>. Nas outras versões o jogo abre sem ele.</p>
+      <div class="grade" id="grade"></div>
     </section>
 
-    <section id="registro" class="tela" hidden>
+    <!-- SERVIDORES -->
+    <section class="tela painel" id="servidores" hidden>
+      <h1>Servidores</h1>
+      <div id="listaGrande"></div>
+      <div class="add-srv">
+        <input id="novoSrv" placeholder="Endereço do servidor (ex: play.servidor.com)">
+        <button id="btnEntrarSrv" class="laranja">Entrar</button>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="tela painel" id="config" hidden>
+      <h1>Configurações</h1>
+      <label class="op">Memória (RAM): <b id="ramTxt"></b><input type="range" id="ram" min="2" max="16" step="1"></label>
+      <label class="op chk"><input type="checkbox" id="sodium"> Instalar o Sodium (mais FPS) nas versões Fabric</label>
+      <h2>Contas</h2>
+      <div id="listaContas"></div>
+      <button id="btnAddConta" class="cinza">+ Adicionar conta Microsoft</button>
+      <h2>Pasta do jogo</h2>
+      <button id="btnPasta" class="cinza">Abrir a pasta do jogo</button>
+    </section>
+
+    <!-- REGISTRO -->
+    <section class="tela painel" id="registro" hidden>
       <h1>Registro</h1>
       <pre id="log"></pre>
     </section>
   </main>
+
+  <!-- coluna da direita -->
+  <aside class="direita">
+    <div class="card">
+      <h3>SERVIDORES</h3>
+      <div id="listaServidores"></div>
+    </div>
+    <div class="card noticia">
+      <h3>ÚLTIMAS NOTÍCIAS</h3>
+      <div class="banner">
+        <img src="logo.png" alt="">
+        <div><b>Mang0 Client 1.2</b><span>★ RoyalCraft agora é parceiro!</span></div>
+      </div>
+    </div>
+  </aside>
 </div>
 
 <div class="modal" id="modalLogin" hidden>
@@ -70,7 +102,7 @@
     <div class="codigo" id="codigo">--------</div>
     <p class="sub" id="urlLogin"></p>
     <p class="status" id="statusLogin">Esperando você confirmar...</p>
-    <button id="btnCancelar" class="sec">Cancelar</button>
+    <button id="btnCancelar" class="cinza">Cancelar</button>
   </div>
 </div>
 <script src="app.js"></script>

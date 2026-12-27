@@ -47,17 +47,26 @@ function acharJava(dir) {
   return null;
 }
 
-async function ensureJava(root, status) {
-  const dir = path.join(root, 'runtime', 'java21');
+/** Java certo para cada versao: 1.20.5+ = 21, 1.17 a 1.20.4 = 17, antigas = 8. */
+function javaDaVersao(v) {
+  const [, m = 0, p = 0] = v.split('.').map(Number);
+  if (m > 20 || (m === 20 && p >= 5) || v.split('.')[0] !== '1') return 21;
+  if (m >= 17) return 17;
+  return 8;
+}
+
+async function ensureJava(root, major, status) {
+  const dir = path.join(root, 'runtime', 'java' + major);
   const ja = acharJava(dir);
   if (ja) return ja;
   const plat = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
-  const arch = process.arch === 'arm64' ? 'aarch64' : 'x64';
-  const url = `https://api.adoptium.net/v3/binary/latest/21/ga/${plat}/${arch}/jre/hotspot/normal/eclipse`;
-  const arq = path.join(root, 'runtime', plat === 'windows' ? 'java21.zip' : 'java21.tar.gz');
-  status('Baixando o Java 21...', 0);
-  await download(url, arq, p => status('Baixando o Java 21...', p));
-  status('Instalando o Java 21...', null);
+  let arch = process.arch === 'arm64' ? 'aarch64' : 'x64';
+  if (major === 8 && plat === 'mac') arch = 'x64'; // Java 8 nao tem versao para Mac M1
+  const url = `https://api.adoptium.net/v3/binary/latest/${major}/ga/${plat}/${arch}/jre/hotspot/normal/eclipse`;
+  const arq = path.join(root, 'runtime', plat === 'windows' ? `java${major}.zip` : `java${major}.tar.gz`);
+  status(`Baixando o Java ${major}...`, 0);
+  await download(url, arq, p => status(`Baixando o Java ${major}...`, p));
+  status(`Instalando o Java ${major}...`, null);
   fs.mkdirSync(dir, { recursive: true });
   if (arq.endsWith('.zip')) new AdmZip(arq).extractAllTo(dir, true);
   else await tar.x({ file: arq, cwd: dir });
@@ -70,11 +79,12 @@ async function ensureJava(root, status) {
 
 // ---------------------------------------------------------------- Fabric
 
-async function ensureFabric(root, status) {
+async function ensureFabric(root, versao, status) {
   status('Preparando o Fabric...', null);
-  const loaders = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${MC_VERSION}`);
+  const loaders = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${versao}`);
+  if (!loaders.length) throw new Error(`O Fabric nao existe para a ${versao}. Escolha "Vanilla".`);
   const loader = (loaders.find(l => l.loader.stable) || loaders[0]).loader.version;
-  const perfil = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${MC_VERSION}/${loader}/profile/json`);
+  const perfil = await getJson(`https://meta.fabricmc.net/v2/versions/loader/${versao}/${loader}/profile/json`);
   const dir = path.join(root, 'versions', perfil.id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, perfil.id + '.json'), JSON.stringify(perfil, null, 2));
@@ -83,8 +93,8 @@ async function ensureFabric(root, status) {
 
 // ---------------------------------------------------------------- mods
 
-async function modModrinth(slug, modsDir, prefixo, status) {
-  const q = `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([MC_VERSION]))}`;
+async function modModrinth(slug, modsDir, prefixo, status, versao) {
+  const q = `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([versao]))}`;
   const versoes = await getJson(`https://api.modrinth.com/v2/project/${slug}/version?${q}`);
   if (!versoes.length) return;
   const arq = versoes[0].files.find(f => f.primary) || versoes[0].files[0];
@@ -109,63 +119,96 @@ async function modMang0(modsDir, status) {
   }
 }
 
-async function ensureMods(root, settings, status) {
-  const modsDir = path.join(root, 'mods');
+async function ensureMods(gameDir, versao, settings, status) {
+  const modsDir = path.join(gameDir, 'mods');
   fs.mkdirSync(modsDir, { recursive: true });
-  await modModrinth('fabric-api', modsDir, 'fabric-api', status);
-  if (settings.sodium) await modModrinth('sodium', modsDir, 'sodium', status);
+  await modModrinth('fabric-api', modsDir, 'fabric-api', status, versao);
+  if (settings.sodium) await modModrinth('sodium', modsDir, 'sodium', status, versao);
   else for (const f of fs.readdirSync(modsDir)) if (f.startsWith('sodium')) fs.rmSync(path.join(modsDir, f), { force: true });
-  await modMang0(modsDir, status);
+  // o Mang0 Client e feito para a 1.21.11
+  if (versao === MC_VERSION) await modMang0(modsDir, status);
+}
+
+// ---------------------------------------------------------------- versoes
+
+let cacheVersoes = null;
+async function listarVersoes() {
+  if (cacheVersoes) return cacheVersoes;
+  const m = await getJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
+  cacheVersoes = m.versions.filter(v => v.type === 'release').map(v => v.id);
+  return cacheVersoes;
+}
+
+/** Cada versao + tipo tem a sua pasta (mods, configs e mundos separados). */
+function pastaDoPerfil(root, perfil) {
+  return path.join(root, 'instances', `${perfil.versao}-${perfil.tipo}`);
+}
+
+// ---------------------------------------------------------------- status de servidor
+
+async function statusServidor(host) {
+  try {
+    const d = await getJson(`https://api.mcsrvstat.us/3/${encodeURIComponent(host)}`);
+    return { online: !!d.online, jogadores: d.players ? d.players.online : 0, max: d.players ? d.players.max : 0, icone: d.icon || null };
+  } catch { return { online: false, jogadores: 0, max: 0, icone: null }; }
 }
 
 // ---------------------------------------------------------------- ultimo servidor
 
 function ultimoServidor(root) {
   try {
-    const c = JSON.parse(fs.readFileSync(path.join(root, 'config', 'mang0client.json'), 'utf8'));
+    const arq = path.join(pastaDoPerfil(root, { versao: MC_VERSION, tipo: 'fabric' }), 'config', 'mang0client.json');
+    const c = JSON.parse(fs.readFileSync(arq, 'utf8'));
     return typeof c.lastServer === 'string' && c.lastServer.trim() ? c.lastServer.trim() : null;
   } catch { return null; }
 }
 
 // ---------------------------------------------------------------- jogar
 
-async function play({ root, account, settings, status, log, onClose }) {
-  fs.mkdirSync(root, { recursive: true });
-  const javaPath = await ensureJava(root, status);
-  const fabricId = await ensureFabric(root, status);
-  await ensureMods(root, settings, status);
+function argsServidor(versao, servidor) {
+  if (!servidor) return [];
+  const [, m = 0] = versao.split('.').map(Number);
+  if (versao.split('.')[0] !== '1' || m >= 20) return ['--quickPlayMultiplayer', servidor];
+  const [host, porta = '25565'] = servidor.split(':');
+  return ['--server', host, '--port', porta];
+}
 
-  const servidor = settings.entrarUltimo ? (settings.servidor || ultimoServidor(root)) : settings.servidor;
-  const args = servidor ? ['--quickPlayMultiplayer', servidor] : [];
+async function play({ root, account, settings, perfil, servidor, status, log, onClose }) {
+  fs.mkdirSync(root, { recursive: true });
+  const versao = perfil.versao || MC_VERSION;
+  const fabric = perfil.tipo !== 'vanilla';
+  const gameDir = pastaDoPerfil(root, { versao, tipo: fabric ? 'fabric' : 'vanilla' });
+  fs.mkdirSync(gameDir, { recursive: true });
+
+  const javaPath = await ensureJava(root, javaDaVersao(versao), status);
+  let custom;
+  if (fabric) {
+    custom = await ensureFabric(root, versao, status);
+    await ensureMods(gameDir, versao, settings, status);
+  }
   const ramMax = Math.max(2, Math.min(Number(settings.ram) || 4, Math.floor(os.totalmem() / 1073741824) - 1));
 
   const client = new Client();
   client.on('debug', l => log(String(l)));
   client.on('data', l => log(String(l)));
-  client.on('progress', p => {
-    if (p && p.total) status(`Baixando o Minecraft (${p.type})...`, p.task / p.total);
-  });
+  client.on('progress', p => { if (p && p.total) status(`Baixando o Minecraft ${versao} (${p.type})...`, p.task / p.total); });
   client.on('close', code => onClose(code));
 
-  status(servidor ? `Abrindo o jogo e entrando em ${servidor}...` : 'Abrindo o jogo...', null);
+  status(servidor ? `Abrindo o ${versao} e entrando em ${servidor}...` : `Abrindo o ${versao}...`, null);
   const proc = await client.launch({
     root,
     javaPath,
     authorization: {
-      access_token: account.accessToken,
-      client_token: account.uuid,
-      uuid: account.uuid,
-      name: account.name,
-      user_properties: '{}',
-      meta: { type: 'msa', demo: false }
+      access_token: account.accessToken, client_token: account.uuid, uuid: account.uuid, name: account.name,
+      user_properties: '{}', meta: { type: 'msa', demo: false }
     },
-    version: { number: MC_VERSION, type: 'release', custom: fabricId },
+    version: custom ? { number: versao, type: 'release', custom } : { number: versao, type: 'release' },
     memory: { max: ramMax + 'G', min: '1G' },
-    customLaunchArgs: args,
-    overrides: { detached: false }
+    customLaunchArgs: argsServidor(versao, servidor),
+    overrides: { detached: false, gameDirectory: gameDir }
   });
-  if (!proc) throw new Error('O Minecraft nao abriu. Veja o registro.');
+  if (!proc) throw new Error('O Minecraft nao abriu. Veja o Registro.');
   return { servidor };
 }
 
-module.exports = { play, ultimoServidor };
+module.exports = { play, ultimoServidor, listarVersoes, statusServidor };
