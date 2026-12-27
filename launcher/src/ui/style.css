@@ -1,0 +1,53 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #0e0e14; color: #eee; height: 100vh; overflow: hidden; user-select: none; }
+button { font: inherit; cursor: pointer; border: 0; }
+.app { display: flex; height: 100vh; }
+.lado { width: 240px; background: #15151f; display: flex; flex-direction: column; padding: 20px 16px; border-right: 1px solid #ffb30033; }
+.marca { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.marca img { width: 44px; height: 44px; }
+.marca b { display: block; font-size: 20px; color: #ffb300; }
+.marca span { font-size: 13px; color: #aaa; letter-spacing: 2px; text-transform: uppercase; }
+nav { display: flex; flex-direction: column; gap: 6px; }
+.aba { text-align: left; background: transparent; color: #bbb; padding: 10px 12px; border-radius: 8px; }
+.aba:hover { background: #1f1f2c; color: #fff; }
+.aba.ativa { background: #ffb30022; color: #ffb300; }
+.conta { margin-top: auto; background: #1b1b27; border-radius: 10px; padding: 12px; font-size: 13px; }
+.conta p { color: #aaa; margin-bottom: 10px; }
+#comConta { display: flex; align-items: center; gap: 10px; }
+#comConta[hidden], #semConta[hidden] { display: none; }
+#avatar { width: 36px; height: 36px; border-radius: 6px; image-rendering: pixelated; background: #333; }
+.link { background: none; color: #888; font-size: 12px; display: block; padding: 0; }
+.link:hover { color: #ff7043; }
+main { flex: 1; padding: 36px 44px; overflow: auto; background: radial-gradient(ellipse at top right, #ff572218, transparent 60%), radial-gradient(ellipse at bottom left, #ffb30014, transparent 60%); }
+.tela[hidden] { display: none; }
+h1 { font-size: 30px; font-weight: 700; }
+h1 span { color: #ffb300; }
+.sub { color: #888; margin-top: 4px; font-size: 13px; }
+.servidores { display: flex; gap: 12px; margin: 28px 0; flex-wrap: wrap; }
+.srv { flex: 1; min-width: 180px; display: flex; gap: 10px; align-items: center; background: #1b1b27; border: 1px solid #2a2a3a; border-radius: 10px; padding: 14px; cursor: pointer; }
+.srv:hover { border-color: #ffb30066; }
+.srv input { accent-color: #ffb300; }
+.srv b { display: block; }
+.srv small { color: #888; }
+.srv.parceiro { border-color: #ffb30055; background: linear-gradient(135deg, #2a2210, #1b1b27); }
+.srv.parceiro b { color: #ffcf40; }
+.jogar { width: 280px; padding: 18px; font-size: 22px; font-weight: 800; letter-spacing: 3px; color: #1a1000; background: linear-gradient(135deg, #ffcf40, #ff8f00); border-radius: 12px; box-shadow: 0 6px 24px #ff8f0044; }
+.jogar:hover { filter: brightness(1.08); }
+.jogar:disabled { filter: grayscale(.6) brightness(.7); cursor: default; }
+.barra { width: 280px; height: 6px; background: #2a2a3a; border-radius: 3px; margin-top: 14px; overflow: hidden; }
+#barraCheia { height: 100%; width: 0; background: #ffb300; transition: width .2s; }
+.status { color: #ccc; margin-top: 10px; font-size: 13px; min-height: 18px; }
+.status.erro { color: #ff7043; }
+.sec { background: #2a2a3a; color: #eee; padding: 9px 14px; border-radius: 8px; }
+.sec:hover { background: #35354a; }
+.op { display: block; margin: 20px 0; }
+.op input[type=range] { display: block; width: 320px; margin-top: 8px; accent-color: #ffb300; }
+.op.chk { display: flex; gap: 8px; align-items: center; }
+.op.chk input { accent-color: #ffb300; width: 16px; height: 16px; }
+pre#log { margin-top: 16px; background: #0a0a10; border: 1px solid #222; border-radius: 8px; padding: 12px; height: calc(100vh - 160px); overflow: auto; font-size: 11px; color: #9a9; white-space: pre-wrap; user-select: text; }
+.modal { position: fixed; inset: 0; background: #000a; display: flex; align-items: center; justify-content: center; }
+.modal[hidden] { display: none; }
+.caixa { background: #1b1b27; border: 1px solid #ffb30055; border-radius: 14px; padding: 28px; width: 420px; text-align: center; }
+.caixa h2 { color: #ffb300; margin-bottom: 10px; }
+.caixa p { color: #bbb; font-size: 14px; }
+.codigo { font-size: 34px; font-weight: 800; letter-spacing: 6px; margin: 18px 0 6px; color: #fff; user-select: text; }

@@ -3,3 +3,5 @@ build/
 .idea/
 *.iml
 run/
+launcher/node_modules/
+launcher/dist/

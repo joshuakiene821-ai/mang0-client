@@ -2,6 +2,9 @@ name: Compilar Mang0 Client
 
 on:
   push:
+    paths-ignore:
+      - 'launcher/**'
+      - '.github/workflows/launcher.yml'
   workflow_dispatch:
 
 permissions:
@@ -32,4 +35,4 @@ jobs:
           name: Mang0 Client (build ${{ github.run_number }})
           body: "Baixe o arquivo mang0-client-1.1.0.jar abaixo e coloque na pasta mods (precisa do Fabric API)."
           files: build/libs/mang0-client-*.jar
-          make_latest: true
+          make_latest: false

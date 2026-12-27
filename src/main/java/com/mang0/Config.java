@@ -40,6 +40,8 @@ public class Config {
     public boolean fpsBoost = false;
     // UI
     public int menuAlpha = 1;          // 0 = claro, 1 = medio, 2 = escuro
+    // ultimo servidor em que jogou (o launcher usa para entrar direto)
+    public String lastServer = "";
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("mang0client.json"); }

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc-heads.net; style-src 'self'; script-src 'self'">
+<title>Mang0 Client</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lado">
+    <div class="marca"><img src="logo.png" alt=""><div><b>Mang0</b><span>Client</span></div></div>
+    <nav>
+      <button class="aba ativa" data-tela="inicio">Início</button>
+      <button class="aba" data-tela="opcoes">Opções</button>
+      <button class="aba" data-tela="registro">Registro</button>
+    </nav>
+    <div class="conta" id="conta">
+      <div id="semConta">
+        <p>Entre com a sua conta Microsoft para jogar.</p>
+        <button id="btnLogin" class="sec">Entrar com Microsoft</button>
+      </div>
+      <div id="comConta" hidden>
+        <img id="avatar" alt="">
+        <div><b id="nome"></b><button id="btnSair" class="link">Sair da conta</button></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <section id="inicio" class="tela">
+      <h1>Minecraft <span>1.21.11</span></h1>
+      <p class="sub">Fabric + Mang0 Client, atualizado sozinho.</p>
+
+      <div class="servidores">
+        <label class="srv"><input type="radio" name="srv" value="ultimo" checked>
+          <div><b>Último servidor</b><small id="ultimoTxt">nenhum ainda</small></div></label>
+        <label class="srv parceiro"><input type="radio" name="srv" value="parceiro">
+          <div><b>★ RoyalCraft</b><small id="parceiroTxt">royalcraft.fun · parceiro</small></div></label>
+        <label class="srv"><input type="radio" name="srv" value="nenhum">
+          <div><b>Só abrir o jogo</b><small>menu principal</small></div></label>
+      </div>
+
+      <button id="btnJogar" class="jogar">JOGAR</button>
+      <div class="barra" id="barra" hidden><div id="barraCheia"></div></div>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section id="opcoes" class="tela" hidden>
+      <h1>Opções</h1>
+      <label class="op">Memória (RAM): <b id="ramTxt"></b>
+        <input type="range" id="ram" min="2" max="16" step="1"></label>
+      <label class="op chk"><input type="checkbox" id="sodium"> Instalar o Sodium (mais FPS)</label>
+      <label class="op chk"><input type="checkbox" id="entrarUltimo"> Entrar direto no último servidor ao jogar</label>
+      <button id="btnPasta" class="sec">Abrir a pasta do jogo</button>
+      <p class="sub" id="versao"></p>
+    </section>
+
+    <section id="registro" class="tela" hidden>
+      <h1>Registro</h1>
+      <pre id="log"></pre>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modalLogin" hidden>
+  <div class="caixa">
+    <h2>Entrar com Microsoft</h2>
+    <p>Abrimos o site da Microsoft no seu navegador. Digite este código lá:</p>
+    <div class="codigo" id="codigo">--------</div>
+    <p class="sub" id="urlLogin"></p>
+    <p class="status" id="statusLogin">Esperando você confirmar...</p>
+    <button id="btnCancelar" class="sec">Cancelar</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

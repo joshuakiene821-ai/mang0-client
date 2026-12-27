@@ -1,7 +1,9 @@
 package com.mang0;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -13,6 +15,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -71,6 +75,18 @@ public class Mang0Client implements ClientModInitializer {
             }
         });
 
+        // RoyalCraft (parceria) sempre no topo da lista de Multiplayer, com estrela
+        ClientLifecycleEvents.CLIENT_STARTED.register(Mang0Client::fixarParceiro);
+
+        // guarda o ultimo servidor para o launcher entrar direto nele
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            ServerData sd = client.getCurrentServer();
+            if (sd != null && sd.ip != null && !sd.ip.isBlank()) {
+                cfg.lastServer = sd.ip;
+                cfg.save();
+            }
+        });
+
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("mang0client", "hud"), (g, delta) -> hud(g));
 
@@ -86,6 +102,31 @@ public class Mang0Client implements ClientModInitializer {
                 });
             }
         });
+    }
+
+    public static final String PARCEIRO_IP = "royalcraft.fun";
+    public static final String PARCEIRO_NOME = "§6★ §e§lRoyalCraft §7(parceiro)";
+
+    private static void fixarParceiro(Minecraft mc) {
+        try {
+            ServerList lista = new ServerList(mc);
+            lista.load();
+            int achou = -1;
+            for (int i = 0; i < lista.size(); i++) {
+                ServerData sd = lista.get(i);
+                if (sd.ip != null && sd.ip.trim().equalsIgnoreCase(PARCEIRO_IP)) { achou = i; break; }
+            }
+            if (achou < 0) {
+                lista.add(new ServerData(PARCEIRO_NOME, PARCEIRO_IP, ServerData.Type.OTHER), false);
+                achou = lista.size() - 1;
+            } else {
+                lista.get(achou).name = PARCEIRO_NOME;
+            }
+            for (int i = achou; i > 0; i--) lista.swap(i, i - 1); // leva para o topo
+            lista.save();
+        } catch (Exception e) {
+            System.err.println("[Mang0 Client] nao consegui fixar o servidor parceiro: " + e.getMessage());
+        }
     }
 
     private static KeyMapping tecla(String nome, int padrao) {

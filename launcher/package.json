@@ -1,0 +1,32 @@
+{
+  "name": "mang0-launcher",
+  "productName": "Mang0 Client",
+  "version": "1.0.0",
+  "description": "Launcher do Mang0 Client (Minecraft 1.21.11 + Fabric)",
+  "main": "src/main.js",
+  "author": "Mang0",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "minecraft-launcher-core": "^3.18.2",
+    "tar": "^7.4.3"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mang0.launcher",
+    "productName": "Mang0 Client",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "build/icon.png", "package.json"],
+    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "Mang0-Client-Setup-${version}.exe" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Mang0 Client" },
+    "mac": { "target": "dmg", "icon": "build/icon.png", "category": "public.app-category.games", "artifactName": "Mang0-Client-${version}-mac-${arch}.dmg" },
+    "linux": { "target": "AppImage", "icon": "build/icon.png", "category": "Game", "artifactName": "Mang0-Client-${version}-linux.AppImage" }
+  }
+}
