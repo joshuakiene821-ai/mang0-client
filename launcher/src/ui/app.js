@@ -82,7 +82,8 @@ async function montarVersoes() {
   const grade = $('grade');
   grade.textContent = '';
   const atual = estado.opcoes.perfil;
-  versoes.filter(v => !filtro || v.includes(filtro)).forEach(v => {
+  const temFabric = v => { const [a, m] = v.split('.').map(Number); return a !== 1 || m >= 14; };
+  versoes.filter(v => (!filtro || v.includes(filtro)) && (tipoLista === 'vanilla' || temFabric(v))).forEach(v => {
     const mang0 = v === estado.versaoMod && tipoLista === 'fabric';
     const b = el('button', 'ver-btn' + (mang0 ? ' mang0' : '') + (atual.versao === v && atual.tipo === tipoLista ? ' ativo' : ''));
     b.appendChild(el('b', '', v));

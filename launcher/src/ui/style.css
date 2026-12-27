@@ -20,7 +20,7 @@ svg { width: 22px; height: 22px; fill: currentColor; }
 main { border-radius: 14px; overflow: hidden; position: relative; border: 1px solid var(--borda); }
 .tela[hidden] { display: none !important; }
 .palco { height: 100%; background: url(fundo.jpg) center/cover; position: relative; display: flex; flex-direction: column; }
-.contas { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 40px; padding-bottom: 150px; }
+.contas { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 40px; padding-bottom: 200px; }
 .pessoa { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform .15s, opacity .15s; opacity: .55; }
 .pessoa:hover { opacity: .9; transform: translateY(-4px); }
 .pessoa.ativa { opacity: 1; }
