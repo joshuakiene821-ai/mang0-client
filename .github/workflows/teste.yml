@@ -1,0 +1,58 @@
+name: Testar no jogo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Programas para a tela virtual
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri > /dev/null
+      - name: Abrir o jogo e tirar prints
+        run: |
+          mkdir -p run resultado
+          printf 'key_key.mang0client.editor:key.keyboard.h\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\n' > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+            gradle runClient --no-daemon > resultado/saida.log 2>&1 &
+            for i in $(seq 1 120); do
+              sleep 5
+              if grep -q "Created:.*minecraft:textures/atlas/gui" resultado/saida.log || grep -qi "Sound engine started" resultado/saida.log; then break; fi
+              if grep -q "BUILD FAILED\|Exception in thread \"Render thread\"" resultado/saida.log; then break; fi
+            done
+            sleep 25
+            WIN=$(xdotool search --name "Minecraft" | head -1)
+            echo "janela=$WIN" >> resultado/saida.log
+            import -window root resultado/1-inicio.png
+            [ -n "$WIN" ] && xdotool windowfocus $WIN 2>/dev/null; sleep 1
+            xdotool mousemove 640 360; sleep 1
+            xdotool key --window $WIN Shift_R; sleep 4
+            import -window root resultado/2-menu.png
+            xdotool key --window $WIN Escape; sleep 2
+            xdotool key --window $WIN h; sleep 4
+            import -window root resultado/3-editor.png
+            xdotool key --window $WIN Escape; sleep 1
+            pkill -f "net.fabricmc" || true; pkill -f java || true; sleep 3
+          ' || true
+          cp run/logs/latest.log resultado/latest.log 2>/dev/null || true
+          ls -la resultado
+      - name: Guardar o resultado no branch teste-resultado
+        run: |
+          git config user.name "Mang0 Bot"; git config user.email "mang0@users.noreply.github.com"
+          git checkout --orphan teste-resultado
+          git rm -rq --cached . ; mv resultado /tmp/resultado; rm -rf ./* .github .gitignore 2>/dev/null || true
+          cp -r /tmp/resultado/* .
+          git add -A && git commit -qm "Resultado do teste ${{ github.run_number }}" && git push -f origin teste-resultado
