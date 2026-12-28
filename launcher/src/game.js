@@ -124,7 +124,7 @@ function tirarMod(slug, modsDir, man) {
 }
 
 // pacote de desempenho (todos so mexem no cliente, funcionam em qualquer servidor)
-const MODS_FPS = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast', 'modernfix', 'dynamic-fps', 'moreculling'];
+const MODS_FPS = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast', 'modernfix', 'dynamic-fps'];
 
 async function modMang0(modsDir, status) {
   const rels = await getJson(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=30`);

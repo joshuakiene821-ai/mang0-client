@@ -24,7 +24,7 @@ jobs:
       - name: Baixar pacote de FPS
         run: |
           mkdir -p run/mods
-          for slug in sodium lithium ferrite-core entityculling immediatelyfast modernfix dynamic-fps moreculling; do
+          for slug in sodium lithium ferrite-core entityculling immediatelyfast modernfix dynamic-fps; do
             url=$(curl -s "https://api.modrinth.com/v2/project/$slug/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D" | jq -r '.[0].files[0].url // empty')
             if [ -n "$url" ]; then curl -sL -o "run/mods/$(basename "$url")" "$url"; echo "OK $slug"; else echo "SEM VERSAO $slug"; fi
           done
