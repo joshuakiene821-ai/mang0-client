@@ -16,9 +16,10 @@ public class HandMixin {
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER),
             require = 0)
     private void mang0$small(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose) {
-        if (Mang0Client.cfg.smallHands) {
-            pose.translate(0.0F, -0.12F, -0.05F);
-            pose.scale(0.7F, 0.7F, 0.7F);
+        if (com.mang0.mods.Modulos.MAOS.on) {
+            float t = (float) com.mang0.mods.Modulos.maosTamanho.v;
+            pose.translate(0.0F, -(float) com.mang0.mods.Modulos.maosAltura.v, -0.05F);
+            pose.scale(t, t, t);
         }
     }
 }

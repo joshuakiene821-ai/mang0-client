@@ -12,9 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class FovMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true, require = 0)
     private void mang0$zoom(CallbackInfoReturnable<Float> cir) {
-        if (Mang0Client.zoomAtivo()) {
-            float z = Mang0Client.ZOOMS[Math.floorMod(Mang0Client.cfg.zoom, Mang0Client.ZOOMS.length)];
-            cir.setReturnValue(cir.getReturnValue() / z);
-        }
+        float z = com.mang0.mods.Modulos.fatorZoom();
+        if (z > 1.001f) cir.setReturnValue(cir.getReturnValue() / z);
     }
 }

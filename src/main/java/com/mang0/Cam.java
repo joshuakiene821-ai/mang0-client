@@ -39,7 +39,7 @@ public class Cam {
     /** Freelook: segurar a tecla (Alt esquerdo por padrao) para olhar em volta sem virar o personagem. */
     public static boolean looking() {
         Minecraft mc = Minecraft.getInstance();
-        return Mang0Client.cfg.freelook && mc.screen == null
+        return com.mang0.mods.Modulos.FREELOOK.on && mc.screen == null
                 && Mang0Client.FREELOOK != null && Mang0Client.FREELOOK.isDown();
     }
 

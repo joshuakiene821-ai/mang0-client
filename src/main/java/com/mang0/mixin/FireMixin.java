@@ -16,9 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class FireMixin {
     @Inject(method = "isOnFire", at = @At("HEAD"), cancellable = true, require = 0)
     private void mang0$fire(CallbackInfoReturnable<Boolean> cir) {
+        // primeiro o teste mais barato: so faz algo se o mod estiver ligado
+        if (!com.mang0.mods.Modulos.SEM_FOGO.on) return;
         Minecraft mc = Minecraft.getInstance();
-        if (Mang0Client.cfg != null && Mang0Client.cfg.noFire && mc != null && (Object) this == mc.player) {
-            cir.setReturnValue(false);
-        }
+        if (mc != null && (Object) this == mc.player) cir.setReturnValue(false);
     }
 }
