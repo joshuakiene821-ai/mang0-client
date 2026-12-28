@@ -137,10 +137,22 @@ public class Mang0Client implements ClientModInitializer {
     private static void teste(Minecraft mc) {
         if (testeInicio == 0) return;
         long t = System.currentTimeMillis() - testeInicio;
-        if (testePasso == 0 && t > 15000) { System.out.println("[Mang0 Teste] inicio"); testePasso = 1; }
-        else if (testePasso == 1 && t > 25000) { mc.setScreen(new ModMenu(null)); System.out.println("[Mang0 Teste] menu"); testePasso = 2; }
-        else if (testePasso == 2 && t > 35000) { mc.setScreen(new com.mang0.gui.HudEditor(null)); System.out.println("[Mang0 Teste] editor"); testePasso = 3; }
-        else if (testePasso == 3 && t > 45000) { mc.setScreen(new ModMenu(null)); System.out.println("[Mang0 Teste] fim"); testePasso = 4; }
+        long[] tempos = {12000, 20000, 28000, 36000, 44000};
+        if (testePasso >= tempos.length || t < tempos[testePasso]) return;
+        switch (testePasso) {
+            case 0 -> foto(mc, "1-inicio");
+            case 1 -> mc.setScreen(new ModMenu(null));
+            case 2 -> foto(mc, "2-menu");
+            case 3 -> mc.setScreen(new com.mang0.gui.HudEditor(null));
+            case 4 -> { foto(mc, "3-editor"); System.out.println("[Mang0 Teste] fim"); }
+        }
+        testePasso++;
+        if (testePasso == 4) testeInicio -= 0; // continua
+    }
+
+    private static void foto(Minecraft mc, String nome) {
+        net.minecraft.client.Screenshot.grab(mc.gameDirectory, nome + ".png", mc.getMainRenderTarget(), 1, msg -> {});
+        System.out.println("[Mang0 Teste] foto " + nome);
     }
 
     private static void tick(Minecraft mc) {

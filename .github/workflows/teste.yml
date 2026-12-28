@@ -28,14 +28,11 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 MANG0_TESTE=1
           xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
             gradle runClient --no-daemon > resultado/saida.log 2>&1 &
-            foto() { for i in $(seq 1 90); do grep -q "$1" resultado/saida.log && break; sleep 2; done; sleep 4; import -window root "resultado/$2"; }
-            foto "Mang0 Teste] inicio" 1-inicio.png
-            foto "Mang0 Teste] menu" 2-menu.png
-            foto "Mang0 Teste] editor" 3-editor.png
-            foto "Mang0 Teste] fim" 4-fim.png
+            for i in $(seq 1 150); do grep -q "Mang0 Teste\] fim" resultado/saida.log && break; sleep 2; done; sleep 5
             pkill -f java || true; sleep 3
           ' || true
           cp run/logs/latest.log resultado/latest.log 2>/dev/null || true
+          cp run/screenshots/*.png resultado/ 2>/dev/null || true
           ls -la resultado
       - name: Guardar o resultado no branch teste-resultado
         run: |
