@@ -24,28 +24,16 @@ jobs:
       - name: Abrir o jogo e tirar prints
         run: |
           mkdir -p run resultado
-          printf 'key_key.mang0client.editor:key.keyboard.h\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\n' > run/options.txt
-          export LIBGL_ALWAYS_SOFTWARE=1
+          printf 'guiScale:2\nonboardAccessibility:false\n' > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1 MANG0_TESTE=1
           xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
             gradle runClient --no-daemon > resultado/saida.log 2>&1 &
-            for i in $(seq 1 120); do
-              sleep 5
-              if grep -q "Created:.*minecraft:textures/atlas/gui" resultado/saida.log || grep -qi "Sound engine started" resultado/saida.log; then break; fi
-              if grep -q "BUILD FAILED\|Exception in thread \"Render thread\"" resultado/saida.log; then break; fi
-            done
-            sleep 25
-            WIN=$(xdotool search --name "Minecraft" | head -1)
-            echo "janela=$WIN" >> resultado/saida.log
-            import -window root resultado/1-inicio.png
-            [ -n "$WIN" ] && xdotool windowfocus $WIN 2>/dev/null; sleep 1
-            xdotool mousemove 640 360; sleep 1
-            xdotool key --window $WIN Shift_R; sleep 4
-            import -window root resultado/2-menu.png
-            xdotool key --window $WIN Escape; sleep 2
-            xdotool key --window $WIN h; sleep 4
-            import -window root resultado/3-editor.png
-            xdotool key --window $WIN Escape; sleep 1
-            pkill -f "net.fabricmc" || true; pkill -f java || true; sleep 3
+            foto() { for i in $(seq 1 90); do grep -q "$1" resultado/saida.log && break; sleep 2; done; sleep 4; import -window root "resultado/$2"; }
+            foto "Mang0 Teste] inicio" 1-inicio.png
+            foto "Mang0 Teste] menu" 2-menu.png
+            foto "Mang0 Teste] editor" 3-editor.png
+            foto "Mang0 Teste] fim" 4-fim.png
+            pkill -f java || true; sleep 3
           ' || true
           cp run/logs/latest.log resultado/latest.log 2>/dev/null || true
           ls -la resultado

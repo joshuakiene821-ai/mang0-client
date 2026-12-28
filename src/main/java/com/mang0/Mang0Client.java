@@ -75,7 +75,11 @@ public class Mang0Client implements ClientModInitializer {
         });
 
         // RoyalCraft (parceria) sempre no topo da lista de Multiplayer
-        ClientLifecycleEvents.CLIENT_STARTED.register(Mang0Client::fixarParceiro);
+        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
+            fixarParceiro(mc);
+            System.out.println("[Mang0 Client] pronto");
+            if (System.getenv("MANG0_TESTE") != null) testeInicio = System.currentTimeMillis();
+        });
 
         // ultimo servidor (o launcher entra direto nele)
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -126,7 +130,21 @@ public class Mang0Client implements ClientModInitializer {
 
     // ================================================================ tick
 
+    // modo de teste automatico (so quando a variavel MANG0_TESTE existe)
+    private static long testeInicio;
+    private static int testePasso;
+
+    private static void teste(Minecraft mc) {
+        if (testeInicio == 0) return;
+        long t = System.currentTimeMillis() - testeInicio;
+        if (testePasso == 0 && t > 15000) { System.out.println("[Mang0 Teste] inicio"); testePasso = 1; }
+        else if (testePasso == 1 && t > 25000) { mc.setScreen(new ModMenu(null)); System.out.println("[Mang0 Teste] menu"); testePasso = 2; }
+        else if (testePasso == 2 && t > 35000) { mc.setScreen(new com.mang0.gui.HudEditor(null)); System.out.println("[Mang0 Teste] editor"); testePasso = 3; }
+        else if (testePasso == 3 && t > 45000) { mc.setScreen(new ModMenu(null)); System.out.println("[Mang0 Teste] fim"); testePasso = 4; }
+    }
+
     private static void tick(Minecraft mc) {
+        teste(mc);
         while (MENU.consumeClick()) mc.setScreen(new ModMenu(null));
         while (EDITOR.consumeClick()) mc.setScreen(new com.mang0.gui.HudEditor(null));
         while (FREECAM.consumeClick()) { Cam.toggle(); Modulos.FREECAM.on = Cam.free; }
