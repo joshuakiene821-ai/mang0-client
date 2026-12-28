@@ -21,6 +21,7 @@ public class Config {
     public int tema = 0xFFFFB300;
     /** Ultimo servidor em que jogou (o launcher usa para entrar direto). */
     public String lastServer = "";
+    public int versao = 0;
 
     public static class ModSave {
         public boolean on;

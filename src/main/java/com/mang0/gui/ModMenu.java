@@ -141,14 +141,13 @@ public class ModMenu extends Screen {
             g.fill(cxx, cyy, cxx + cardW, cyy + cardH, sobre ? 0xFF262631 : 0xFF1E1E27);
             if (m.on) borda(g, cxx, cyy, cxx + cardW, cyy + cardH, tema());
             g.drawString(f, t(m.nome), cxx + 6, cyy + 6, m.on ? 0xFFFFFFFF : 0xFFBBBBBB, false);
-            String d = f.plainSubstrByWidth(m.desc, cardW - 12);
-            g.drawString(f, Component.literal(d), cxx + 6, cyy + 18, 0xFF808088, false);
+            g.drawString(f, t(cortar(f, m.desc, cardW - 12)), cxx + 6, cyy + 18, 0xFF808088, false);
             pilula(g, cxx + 6, cyy + cardH - 13, m.on);
             final Modulo mm = m;
             areas.add(new Area(cxx, Math.max(top, cyy), cxx + cardW, Math.min(top + area, cyy + cardH), mm::alternar, null));
             boolean temAjustes = !m.ajustes.isEmpty();
             if (temAjustes) {
-                Component aj = t("Ajustes ›");
+                Component aj = t("Ajustes »");
                 int ax = cxx + cardW - 6 - f.width(aj);
                 boolean sobreAj = dentro(mx, my, ax - 3, cyy + cardH - 16, cxx + cardW, cyy + cardH);
                 g.drawString(f, aj, ax, cyy + cardH - 13, sobreAj ? tema() : 0xFF999999, false);
@@ -161,14 +160,14 @@ public class ModMenu extends Screen {
     private void ajustes(GuiGraphics g, int mx, int my, int x, int y, int w, int h) {
         Font f = font;
         Modulo m = aberto;
-        Component voltar = t("‹ Voltar");
+        Component voltar = t("« Voltar");
         boolean sobreV = dentro(mx, my, x, y, x + f.width(voltar) + 4, y + 12);
         g.drawString(f, voltar, x, y + 2, sobreV ? tema() : 0xFFAAAAAA, false);
         areas.add(new Area(x, y, x + f.width(voltar) + 4, y + 12, () -> { aberto = null; rolagem = 0; }, null));
         g.drawString(f, t(m.nome), x + f.width(voltar) + 12, y + 2, 0xFFFFFFFF, false);
         pilula(g, x + w - 24, y + 1, m.on);
         areas.add(new Area(x + w - 24, y, x + w, y + 12, m::alternar, null));
-        g.drawString(f, Component.literal(f.plainSubstrByWidth(m.desc, w)), x, y + 16, 0xFF808088, false);
+        g.drawString(f, t(cortar(f, m.desc, w)), x, y + 16, 0xFF808088, false);
 
         int top = y + 30, area = h - 30, linha = 22;
         List<Ajuste> lista = m.ajustes;
@@ -211,7 +210,7 @@ public class ModMenu extends Screen {
                     if (visivel) areas.add(new Area(qx, ry + 5, qx + 8, ry + 15, () -> { c.v = cor; m.aoMudar(); m.salvar(); }, null));
                 }
             } else if (a instanceof Ajuste.Escolha e) {
-                Component v = t("‹ " + e.atual() + " ›");
+                Component v = t("«  " + e.atual() + "  »");
                 int bx = x + w - 6 - f.width(v);
                 g.drawString(f, v, bx, ry + 6, tema(), false);
                 if (visivel) areas.add(new Area(bx - 4, ry + 2, x + w - 2, ry + 18, () -> { e.proxima(); m.aoMudar(); m.salvar(); }, null));
@@ -287,5 +286,12 @@ public class ModMenu extends Screen {
         rolagem -= sy * 20;
         rolagem = Math.max(0, Math.min(rolagemMax, rolagem));
         return true;
+    }
+
+    /** Corta o texto com "…" para caber na largura (usando a fonte do client). */
+    private String cortar(net.minecraft.client.gui.Font f, String s, int w) {
+        if (f.width(t(s)) <= w) return s;
+        while (s.length() > 1 && f.width(t(s + "…")) > w) s = s.substring(0, s.length() - 1);
+        return s.trim() + "…";
     }
 }

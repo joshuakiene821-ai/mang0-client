@@ -62,8 +62,10 @@ public class HudEditor extends Screen {
             if (m == sobre) g.drawString(font, Mang0Client.txt(m.nome + "  " + String.format("%.1fx", m.tamanho.v)), x, y - 10 < 0 ? y + h + 2 : y - 10, tema, true);
         }
 
-        Component dica = Mang0Client.txt("Arraste para mover · Roda do mouse = tamanho · Clique direito = esconder · ESC = sair");
-        g.drawString(font, dica, (width - font.width(dica)) / 2, height - 30, 0xFFFFFFFF, true);
+        Component dica = Mang0Client.txt("Arraste = mover · Roda = tamanho · Botão direito = esconder");
+        int dy = height / 2 - 40;
+        g.fill((width - font.width(dica)) / 2 - 5, dy - 3, (width + font.width(dica)) / 2 + 5, dy + 11, 0xB0000000);
+        g.drawString(font, dica, (width - font.width(dica)) / 2, dy, 0xFFFFFFFF, true);
         botao(g, mx, my, "Mods", width / 2 - 104, height - 18, 100);
         botao(g, mx, my, "Resetar posições", width / 2 + 4, height - 18, 100);
     }

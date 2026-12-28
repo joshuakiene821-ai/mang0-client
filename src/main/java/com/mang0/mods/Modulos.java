@@ -64,10 +64,10 @@ public final class Modulos {
     public static final TextoHud FPS = add(new TextoHud("fps", "FPS", "Quadros por segundo.", true, 0.005, 0.01,
             mc -> List.of(mc.getFps() + " FPS")));
 
-    public static final TextoHud CPS = add(new TextoHud("cps", "CPS", "Cliques por segundo (esquerdo | direito).", true, 0.005, 0.045,
+    public static final TextoHud CPS = add(new TextoHud("cps", "CPS", "Cliques por segundo (esquerdo | direito).", true, 0.005, 0.075,
             mc -> List.of(CLIQUES_E.size() + " | " + CLIQUES_D.size() + " CPS")));
 
-    public static final TextoHud PING = add(new TextoHud("ping", "Ping", "Sua latência com o servidor.", true, 0.005, 0.08, mc -> {
+    public static final TextoHud PING = add(new TextoHud("ping", "Ping", "Sua latência com o servidor.", true, 0.005, 0.14, mc -> {
         if (mc.getConnection() == null || mc.player == null) return List.of("0 ms");
         PlayerInfo i = mc.getConnection().getPlayerInfo(mc.player.getUUID());
         return List.of((i == null ? 0 : i.getLatency()) + " ms");
@@ -75,7 +75,7 @@ public final class Modulos {
 
     public static final TextoHud COORDS;
     static {
-        COORDS = add(new TextoHud("coords", "Coordenadas", "X, Y, Z e a direção.", false, 0.005, 0.115, null) {
+        COORDS = add(new TextoHud("coords", "Coordenadas", "X, Y, Z e a direção.", false, 0.005, 0.205, null) {
             final Ajuste.Bool dir = bool("direcao", "Mostrar direção", true);
             final Ajuste.Bool bioma = bool("nether", "Mostrar coords do Nether", false);
             @Override
@@ -93,7 +93,7 @@ public final class Modulos {
         });
     }
 
-    public static final TextoHud VELOCIDADE = add(new TextoHud("velocidade", "Velocidade", "Blocos por segundo.", false, 0.005, 0.25,
+    public static final TextoHud VELOCIDADE = add(new TextoHud("velocidade", "Velocidade", "Blocos por segundo.", false, 0.005, 0.40,
             mc -> List.of(String.format("%.2f b/s", bps))));
 
     public static final TextoHud RELOGIO = add(new TextoHud("relogio", "Relógio", "Hora do seu computador.", false, 0.88, 0.01, mc -> {
@@ -109,16 +109,16 @@ public final class Modulos {
     public static final TextoHud COMBO = add(new TextoHud("combo", "Combo", "Golpes seguidos sem levar dano.", false, 0.45, 0.6,
             mc -> List.of(combo + " Combo")));
 
-    public static final TextoHud ALCANCE = add(new TextoHud("alcance", "Alcance", "Distância do seu último golpe.", false, 0.45, 0.64,
+    public static final TextoHud ALCANCE = add(new TextoHud("alcance", "Alcance", "Distância do seu último golpe.", false, 0.45, 0.67,
             mc -> List.of(alcance < 0 || System.currentTimeMillis() - alcanceEm > 3000 ? "-- blocos" : String.format("%.2f blocos", alcance))));
 
-    public static final TextoHud MEMORIA = add(new TextoHud("memoria", "Memória", "RAM usada pelo jogo.", false, 0.88, 0.045, mc -> {
+    public static final TextoHud MEMORIA = add(new TextoHud("memoria", "Memória", "RAM usada pelo jogo.", false, 0.88, 0.075, mc -> {
         Runtime r = Runtime.getRuntime();
         long usada = (r.totalMemory() - r.freeMemory()) / 1048576, max = r.maxMemory() / 1048576;
         return List.of("RAM: " + (usada * 100 / Math.max(1, max)) + "%");
     }));
 
-    public static final TextoHud DIA = add(new TextoHud("dia", "Dia", "Em que dia do mundo você está.", false, 0.88, 0.08,
+    public static final TextoHud DIA = add(new TextoHud("dia", "Dia", "Em que dia do mundo você está.", false, 0.88, 0.14,
             mc -> List.of("Dia " + (mc.level == null ? 0 : mc.level.getDayTime() / 24000L))));
 
     // ---------------- keystrokes
@@ -205,7 +205,7 @@ public final class Modulos {
     // ---------------- efeitos de pocao
     public static final ModHud EFEITOS;
     static {
-        EFEITOS = add(new ModHud("efeitos", "Efeitos", "Poções ativas e o tempo que falta.", false, 0.005, 0.35) {
+        EFEITOS = add(new ModHud("efeitos", "Efeitos", "Poções ativas e o tempo que falta.", false, 0.005, 0.50) {
             @Override
             public void desenhar(GuiGraphics g, Minecraft mc, boolean exemplo) {
                 List<Component> ls = new ArrayList<>();

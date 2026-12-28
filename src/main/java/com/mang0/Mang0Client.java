@@ -47,6 +47,11 @@ public class Mang0Client implements ClientModInitializer {
         Modulos.iniciar();
         cfg = Config.load();
         for (Modulo m : Modulos.TODOS) m.carregar(cfg.mods.get(m.id));
+        if (cfg.versao < 2) { // posições novas, sem HUD um em cima do outro
+            for (var h : Modulos.HUD) h.resetarPosicao();
+            cfg.versao = 2;
+            salvar();
+        }
 
         MENU = tecla("menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         ZOOM = tecla("zoom", GLFW.GLFW_KEY_C);
