@@ -320,14 +320,42 @@ public final class Modulos {
         }
     });
 
-    public static final Modulo FPS_BOOST = add(new Modulo("fpsboost", "FPS Boost", "Sem nuvens e sombras, bioma 0: mais FPS.", Modulo.Cat.JOGO, false) {
+    public static final Modulo FPS_BOOST = add(new Modulo("fpsboost", "FPS Boost", "Deixa o jogo leve para PC fraco.", Modulo.Cat.JOGO, true) {
+        final Ajuste.Num dist = num("distancia", "Distância de renderização", 8, 2, 16, 1, " chunks");
+        final Ajuste.Bool particulas = bool("particulas", "Menos partículas", true);
+        final Ajuste.Bool luz = bool("luz", "Sem iluminação suave", true);
+        final Ajuste.Bool nuvens = bool("nuvens", "Sem nuvens", true);
+        final Ajuste.Bool sombras = bool("sombras", "Sem sombras de entidades", true);
+        final Ajuste.Bool vsync = bool("vsync", "Desligar VSync", true);
+        boolean aplicado;
+
+        @Override public void tick(Minecraft mc) {
+            if (!aplicado) { aplicado = true; aoMudar(); }
+        }
+
         @Override public void aoMudar() {
             Minecraft mc = Minecraft.getInstance();
-            mc.options.cloudStatus().set(on ? CloudStatus.OFF : CloudStatus.FAST);
-            mc.options.entityShadows().set(!on);
-            mc.options.biomeBlendRadius().set(on ? 0 : 2);
-            mc.options.entityDistanceScaling().set(on ? 0.75 : 1.0);
-            mc.options.save();
+            var o = mc.options;
+            if (on) {
+                o.renderDistance().set((int) dist.v);
+                o.simulationDistance().set(Math.min(o.simulationDistance().get(), Math.max(5, (int) dist.v)));
+                o.particles().set(particulas.v ? net.minecraft.server.level.ParticleStatus.MINIMAL : net.minecraft.server.level.ParticleStatus.ALL);
+                o.ambientOcclusion().set(!luz.v);
+                o.cloudStatus().set(nuvens.v ? CloudStatus.OFF : CloudStatus.FAST);
+                o.entityShadows().set(!sombras.v);
+                if (vsync.v) o.enableVsync().set(false);
+                o.biomeBlendRadius().set(0);
+                o.entityDistanceScaling().set(0.75);
+            } else {
+                o.renderDistance().set(12);
+                o.particles().set(net.minecraft.server.level.ParticleStatus.ALL);
+                o.ambientOcclusion().set(true);
+                o.cloudStatus().set(CloudStatus.FANCY);
+                o.entityShadows().set(true);
+                o.biomeBlendRadius().set(2);
+                o.entityDistanceScaling().set(1.0);
+            }
+            o.save();
         }
     });
 

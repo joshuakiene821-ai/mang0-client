@@ -93,17 +93,38 @@ async function ensureFabric(root, versao, status) {
 
 // ---------------------------------------------------------------- mods
 
-async function modModrinth(slug, modsDir, prefixo, status, versao) {
-  const q = `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([versao]))}`;
-  const versoes = await getJson(`https://api.modrinth.com/v2/project/${slug}/version?${q}`);
-  if (!versoes.length) return;
-  const arq = versoes[0].files.find(f => f.primary) || versoes[0].files[0];
-  const destino = path.join(modsDir, arq.filename);
-  if (fs.existsSync(destino)) return;
-  for (const f of fs.readdirSync(modsDir)) if (f.startsWith(prefixo) && f !== arq.filename) fs.rmSync(path.join(modsDir, f), { force: true });
-  status(`Baixando ${slug}...`, 0);
-  await download(arq.url, destino, p => status(`Baixando ${slug}...`, p));
+// mods do Modrinth; guarda num manifesto qual arquivo e de qual mod (para atualizar/remover)
+function lerManifesto(modsDir) {
+  try { return JSON.parse(fs.readFileSync(path.join(modsDir, '.mang0-mods.json'), 'utf8')); } catch { return {}; }
 }
+function gravarManifesto(modsDir, m) {
+  fs.writeFileSync(path.join(modsDir, '.mang0-mods.json'), JSON.stringify(m, null, 2));
+}
+
+async function modModrinth(slug, modsDir, status, versao, man) {
+  try {
+    const q = `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([versao]))}`;
+    const versoes = await getJson(`https://api.modrinth.com/v2/project/${slug}/version?${q}`);
+    if (!versoes.length) return; // sem versao para esse Minecraft: pula
+    const arq = versoes[0].files.find(f => f.primary) || versoes[0].files[0];
+    const destino = path.join(modsDir, arq.filename);
+    if (man[slug] && man[slug] !== arq.filename) fs.rmSync(path.join(modsDir, man[slug]), { force: true });
+    if (!fs.existsSync(destino)) {
+      status(`Baixando ${slug}...`, 0);
+      await download(arq.url, destino, p => status(`Baixando ${slug}...`, p));
+    }
+    man[slug] = arq.filename;
+  } catch (e) {
+    if (slug === 'fabric-api') throw e; // os de desempenho sao opcionais
+  }
+}
+
+function tirarMod(slug, modsDir, man) {
+  if (man[slug]) { fs.rmSync(path.join(modsDir, man[slug]), { force: true }); delete man[slug]; }
+}
+
+// pacote de desempenho (todos so mexem no cliente, funcionam em qualquer servidor)
+const MODS_FPS = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast', 'modernfix', 'dynamic-fps', 'moreculling'];
 
 async function modMang0(modsDir, status) {
   const rels = await getJson(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=30`);
@@ -122,9 +143,15 @@ async function modMang0(modsDir, status) {
 async function ensureMods(gameDir, versao, settings, status) {
   const modsDir = path.join(gameDir, 'mods');
   fs.mkdirSync(modsDir, { recursive: true });
-  await modModrinth('fabric-api', modsDir, 'fabric-api', status, versao);
-  if (settings.sodium) await modModrinth('sodium', modsDir, 'sodium', status, versao);
-  else for (const f of fs.readdirSync(modsDir)) if (f.startsWith('sodium')) fs.rmSync(path.join(modsDir, f), { force: true });
+  const man = lerManifesto(modsDir);
+  // versoes antigas do launcher baixavam o sodium sem manifesto
+  if (!man.sodium) for (const f of fs.readdirSync(modsDir)) if (/^sodium-fabric/.test(f)) fs.rmSync(path.join(modsDir, f), { force: true });
+  await modModrinth('fabric-api', modsDir, status, versao, man);
+  for (const slug of MODS_FPS) {
+    if (settings.sodium) await modModrinth(slug, modsDir, status, versao, man);
+    else tirarMod(slug, modsDir, man);
+  }
+  gravarManifesto(modsDir, man);
   // o Mang0 Client e feito para a 1.21.11
   if (versao === MC_VERSION) await modMang0(modsDir, status);
 }
